@@ -66,6 +66,24 @@ export type CodeListResult =
   | { ok: true; files: readonly string[]; truncated: boolean }
   | { ok: false; code: CodeRefusalCode };
 
+export interface ComponentEntry {
+  /** The file's name without its extension, as `shadcn add` names it. */
+  name: string;
+  /** Relative to the Project root, `/`-separated. */
+  path: string;
+  /** The PascalCase names the file exports. */
+  exports: readonly string[];
+}
+
+/** `none` when the Project has no `components.json`. */
+export type ComponentLibrary =
+  | { kind: 'none' }
+  | { kind: 'shadcn'; dir: string; components: readonly ComponentEntry[] };
+
+export type ComponentListResult =
+  | { ok: true; library: ComponentLibrary }
+  | { ok: false; code: CodeRefusalCode };
+
 export interface CodeSearchRequest {
   query: string;
   /** Absent or empty searches the whole project. */

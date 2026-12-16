@@ -6,6 +6,7 @@ import type { CentralIconBaseProps } from '@central-icons-react/round-outlined-r
 import { IconArrowRotateClockwise } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconArrowRotateClockwise';
 import { IconArrowUpRight } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconArrowUpRight';
 import { IconCircleInfo } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconCircleInfo';
+import { IconComponents } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconComponents';
 import { IconBubbleQuestion } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconBubbleQuestion';
 import { IconAddImage } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconAddImage';
 import { IconArrowRightSquare } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconArrowRightSquare';
@@ -307,6 +308,7 @@ export const SignOutIcon = glyph(IconArrowRightSquare, 'SignOutIcon');
 export const GlyphFiles = IconFiles;
 export const FileGlyph = glyph(IconFiles, 'FileGlyph');
 export const GlyphCode = IconCode;
+export const GlyphComponents = IconComponents;
 /** The machine checklist's developer-tools row. `IconCodeBrackets`, not `GlyphCode`: `IconCode` frames the `</>` in the rounded square the helper row's terminal already uses (ONL-3111). */
 export const CodeBracketsGlyph = IconCodeBrackets;
 

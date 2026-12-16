@@ -29,6 +29,19 @@ export interface BriefingContext {
   quoteOnPlacedFrame?: { liftsAtTurnEnd: boolean };
   /** The interface language's English name; absent for English. */
   interfaceLanguage?: string;
+  /** The `ui` folder from the Project's `components.json`; absent when it has none. */
+  componentLibrary?: { dir: string };
+}
+
+function componentLibraryGuidance(dir: string): string {
+  return (
+    `This project keeps its reusable UI as shadcn/ui components, one component per file in \`${dir}\`, ` +
+    'which the user browses in Onlook’s Components panel. Each reusable piece of the design is a component ' +
+    'there, written the way shadcn writes them and the existing ones are: variants through `cva`, classes merged ' +
+    'with `cn`, `className` and the native props passed through. Pages compose those components and import them ' +
+    'through the project’s alias rather than repeating their markup, and a pattern used more than once becomes ' +
+    'one. When shadcn already ships the component, it is added with the shadcn CLI, not written by hand.'
+  );
 }
 
 const FRAME_STATUS_GUIDANCE =
@@ -219,6 +232,7 @@ export function briefing(
       'second copy. Only use server_running to report an already-existing server not launched by ' +
       'the saved setup runtime. Onlook ends its saved processes when the project’s last tab closes.',
     ...starterParagraph,
+    ...(context.componentLibrary === undefined ? [] : ['', componentLibraryGuidance(context.componentLibrary.dir)]),
     '',
     'A frame shows the live site, not a screenshot. `list_frames` is the state of that canvas ' +
       `and the tools beside it are the verbs: ${arrangeVerbs}. ` +

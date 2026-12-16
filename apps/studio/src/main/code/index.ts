@@ -5,6 +5,7 @@ import {
   IPC_SEND,
   type CodeDirtyReport,
   type CodeListResult,
+  type ComponentListResult,
   type CodeReadResult,
   type CodeSearchResult,
   type CodeIdentifyRequest,
@@ -18,6 +19,7 @@ import { noteCodeDirty } from './dirty.js';
 import { setWrittenPathsSink } from '../agent-host/written-paths.js';
 import { views } from '../tabs/views.js';
 import { listCodeFiles } from './list.js';
+import { listComponents } from './components.js';
 import { readCodeFile } from './read.js';
 import { searchCode } from './search.js';
 import { writeCodeFile } from './write.js';
@@ -48,6 +50,7 @@ export function registerCodeHandlers(): void {
 
   handle(IPC_INVOKE.codeRead, (project, req): CodeReadResult => readCodeFile(project.root, req), () => noProject);
   handle(IPC_INVOKE.codeList, (project, req): CodeListResult => listCodeFiles(project.root, req), () => noProject);
+  handle(IPC_INVOKE.componentList, (project): ComponentListResult => listComponents(project.root), () => noProject);
   handle(IPC_INVOKE.codeSearch, (project, req): CodeSearchResult => searchCode(project.root, req), () => noProject);
   on(IPC_SEND.codeDirty, (event, report: CodeDirtyReport) => {
     noteCodeDirty(event.sender.id, report.isDirty);

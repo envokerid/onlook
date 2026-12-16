@@ -41,6 +41,18 @@ describe('the react adapter', () => {
     expect(none.packageManager).toBeUndefined();
   });
 
+  test('it is a shadcn/ui project: components.json, the @ alias Vite and TypeScript both resolve, Tailwind and cn()', () => {
+    const components = JSON.parse(files['components.json']!) as { aliases: { ui: string; utils: string }; tailwind: { css: string } };
+    expect(components.aliases.ui).toBe('@/components/ui');
+    expect(files[`src/${components.aliases.utils.slice(2)}.ts`]).toContain('export function cn(');
+    expect(files[components.tailwind.css]).toStartWith('@import "tailwindcss";');
+    expect(files['src/components/ui/button.tsx']).toContain("from '@/lib/utils'");
+    const tsconfig = JSON.parse(files['tsconfig.json']!) as { compilerOptions: { paths: Record<string, string[]> } };
+    expect(tsconfig.compilerOptions.paths['@/*']).toEqual(['./src/*']);
+    expect(files['vite.config.ts']).toContain("alias: { '@': '/src' }");
+    expect(files['vite.config.ts']).toContain('tailwindcss()');
+  });
+
   test('the router plugin is registered before the React plugin', () => {
     const config = files['vite.config.ts']!;
     expect(config.indexOf('tanstackRouter(')).toBeGreaterThan(-1);

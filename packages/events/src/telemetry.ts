@@ -134,6 +134,12 @@ export interface RendererTelemetryEventMap {
 
   artifact_refreshed: { count: number };
 
+  /** The left rail's Components panel finished its first read after opening. */
+  component_library_viewed: {
+    library: 'none' | 'shadcn';
+    component_count: number;
+  };
+
   /** The right rail's export panel opened from the canvas (ONL-2593). */
   artifact_export_panel_opened: {
     selected_count: number;

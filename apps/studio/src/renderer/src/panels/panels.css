@@ -5,8 +5,9 @@
     opacity: 0;
   }
 
-  /* Artifacts carries no project header (ONL-2593). */
-  [data-view='artifacts'] > .left-panel-project-name {
+  /* Artifacts and Components carry no project header (ONL-2593). */
+  [data-view='artifacts'] > .left-panel-project-name,
+  [data-view='components'] > .left-panel-project-name {
     display: none;
   }
 
