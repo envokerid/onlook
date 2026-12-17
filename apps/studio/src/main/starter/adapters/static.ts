@@ -271,5 +271,6 @@ export const STATIC_ADAPTER: StarterAdapter = {
     "The page's files are yours to edit freely. When the project needs a real " +
     'dev server — a framework, a build step — start your own on another port and ' +
     'report it with `server_running`; Onlook retires the starter when it hears from ' +
-    `you. Port ${String(port)} is taken until then.`,
+    `you. Port ${String(port)} is taken until then. When the user wants a real app, propose ` +
+    'converting it to a Vite app and confirm before you do, and move any frame showing it to the new port.',
 };

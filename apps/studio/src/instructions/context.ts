@@ -1,3 +1,4 @@
+import { componentLibraryGuidance } from './component-library.js';
 import type { HarnessId, WelcomeProject } from '@studio/events';
 import { MAX_DELETE_PATHS } from '@studio/events';
 import { askMethod } from './harness.js';
@@ -29,6 +30,8 @@ export interface BriefingContext {
   quoteOnPlacedFrame?: { liftsAtTurnEnd: boolean };
   /** The interface language's English name; absent for English. */
   interfaceLanguage?: string;
+  /** The `ui` folder from the Project's `components.json`; absent when it has none. */
+  componentLibrary?: { dir: string; preview: boolean };
 }
 
 const FRAME_STATUS_GUIDANCE =
@@ -219,6 +222,7 @@ export function briefing(
       'second copy. Only use server_running to report an already-existing server not launched by ' +
       'the saved setup runtime. Onlook ends its saved processes when the project’s last tab closes.',
     ...starterParagraph,
+    ...(context.componentLibrary === undefined ? [] : ['', componentLibraryGuidance(context.componentLibrary)]),
     '',
     'A frame shows the live site, not a screenshot. `list_frames` is the state of that canvas ' +
       `and the tools beside it are the verbs: ${arrangeVerbs}. ` +

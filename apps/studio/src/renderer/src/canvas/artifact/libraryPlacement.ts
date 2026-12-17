@@ -31,7 +31,7 @@ export function placeLibraryArtifact(artifact: ArtifactSummary, at?: {x: number;
 /** A create the camera cannot answer yet: main's echo carries the node, and a reveal nobody is waiting for any more is dropped rather than left to fire later (ONL-2645). */
 const REVEAL_WAIT_MS = 5_000;
 
-function revealWhenPlaced(id: string, pageId: string | null, waitMs = REVEAL_WAIT_MS): void {
+export function revealWhenPlaced(id: string, pageId: string | null, waitMs = REVEAL_WAIT_MS): void {
   const reveal = (state: ReturnType<typeof useCanvasStore.getState>): void => {
     if (state.currentPageId === pageId) state.flyToFrame(id, true);
   };

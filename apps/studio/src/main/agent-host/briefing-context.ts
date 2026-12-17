@@ -4,9 +4,11 @@ import { flagOn } from '../flags/index.js';
 import { agentLanguage } from '../locale/agent-language.js';
 import { APPSERVER_WITHHELD_TOOLS } from './appserver/tools.js';
 import { projectHasNoHistory, projectShownInPlace } from '../workspace/store.js';
+import { componentLibraryOf } from '../code/components.js';
 
 export function sessionBriefingContext(harness: HarnessId, cwd?: string): BriefingContext {
   const language = agentLanguage();
+  const library = cwd === undefined ? undefined : componentLibraryOf(cwd);
   return {
     harness,
     ...(cwd !== undefined && projectHasNoHistory(cwd) ? { history: 'none' as const } : {}),
@@ -22,5 +24,6 @@ export function sessionBriefingContext(harness: HarnessId, cwd?: string): Briefi
     buildIntoFrame: true,
     ...(flagOn('frame-covers') ? { quoteOnPlacedFrame: { liftsAtTurnEnd: true } } : {}),
     ...(language === undefined ? {} : { interfaceLanguage: language }),
+    ...(library === undefined ? {} : { componentLibrary: library }),
   };
 }

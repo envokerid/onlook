@@ -35,6 +35,8 @@ import { subscribeToPanelWidths, usePanelsStore } from './panels/store.js';
 import { LeftPanelContent } from './panels/LeftPanelContent.js';
 import { Sidebar } from './sidebar/Sidebar.js';
 import { ArtifactSidebar } from './canvas/artifact/ArtifactSidebar.js';
+import { ComponentsSurface } from './component-library/ComponentLibraryPanel.js';
+import { openComponentPreview } from './canvas/componentPreview.js';
 import { EditorBarSlot } from './topbar/EditorBarControls.js';
 import { TipsToast } from './tips/TipsToast.js';
 import { TipsDialog } from './tips/TipsDialog.js';
@@ -51,6 +53,7 @@ const ChatSurface = memo(ChatRegion);
 const SidebarSurface = memo(Sidebar);
 const ArtifactsSurface = memo(ArtifactSidebar);
 const CodeSurface = memo(CodePanelSurface);
+const ComponentLibrarySurface = memo(ComponentsSurface);
 
 export function App({
   restoredWorkspace,
@@ -214,7 +217,7 @@ export function App({
 
         <HStack
           as="aside"
-          aria-label={isCode ? t('code.panel.label') : leftPanelView === 'artifacts' ? t('rail.artifacts') : t('sidebar.label')}
+          aria-label={isCode ? t('code.panel.label') : leftPanelView === 'artifacts' ? t('rail.artifacts') : leftPanelView === 'components' ? t('rail.components') : t('sidebar.label')}
           width={REGION.rail + left.size}
           className="left-panel-width"
           data-testid="sidebar"
@@ -224,7 +227,7 @@ export function App({
           <RegionErrorBoundary region="sidebar" key={leftPanelView}
             fallbackStyle={{ flex: '1 1 auto', minWidth: 0, ...SURFACE, borderRight: HAIRLINE }}>
             <LeftPanelContent view={leftPanelView} width={left.size - 1}>
-              {isCode ? <CodeSurface /> : leftPanelView === 'artifacts' ? <ArtifactsSurface /> : <SidebarSurface />}
+              {isCode ? <CodeSurface /> : leftPanelView === 'artifacts' ? <ArtifactsSurface /> : leftPanelView === 'components' ? <ComponentLibrarySurface openPreview={openComponentPreview} /> : <SidebarSurface />}
             </LeftPanelContent>
           </RegionErrorBoundary>
           {!leftHidden && <ResizeHandle

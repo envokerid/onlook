@@ -31,7 +31,7 @@ after(() => {
 });
 
 describe('the react starter over a real install', { skip: SKIP }, () => {
-  it('installs, answers the ready line through the runner, serves the page, refuses a foreign Host and a dotfile, and stops with the runner', { timeout: INSTALL_MS + 60_000 }, async () => {
+  it('installs, answers the ready line through the runner, serves the page with Tailwind and the @ alias, refuses a foreign Host and a dotfile, and stops with the runner', { timeout: INSTALL_MS + 60_000 }, async () => {
     const dir = join(workDir, 'project');
     writeScaffold(dir, reactFiles({ name: MANAGER! }));
     writeFileSync(join(dir, '.env'), 'SECRET=1\n');
@@ -49,6 +49,12 @@ describe('the react starter over a real install', { skip: SKIP }, () => {
     const page = await get(port, '/');
     assert.equal(page.status, 200);
     assert.match(page.body, /src="\/src\/main\.tsx"/);
+    const styles = await get(port, '/src/styles.css');
+    assert.equal(styles.status, 200);
+    assert.match(styles.body, /\.bg-primary \{/);
+    const button = await get(port, '/src/components/ui/button.tsx');
+    assert.equal(button.status, 200);
+    assert.match(button.body, /\/src\/lib\/utils\.ts/);
     assert.equal((await getWithHost(port, '/', 'evil.example')).status, 403);
     assert.notEqual((await get(port, '/.env')).status, 200);
 

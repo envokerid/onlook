@@ -20,6 +20,7 @@ const ITEMS: readonly RailItem[] = [
   /* Labelled Files, the word the design uses; the view itself is the designs list and keeps its name. "Design" would also collide with the band's Design/Preview switch (ONL-2563). */
   { id: 'designs', label: 'rail.files', place: 'views', view: 'designs' },
   { id: 'artifacts', label: 'rail.artifacts', caption: 'rail.artifacts.caption', place: 'views', view: 'artifacts' },
+  { id: 'components', label: 'rail.components', caption: 'rail.components.caption', place: 'views', view: 'components' },
   { id: 'code', label: 'rail.code', place: 'views', view: 'code' },
   { id: 'help', label: 'rail.help', place: 'foot' },
 ];

@@ -3,7 +3,7 @@ import { Stack, VStack } from '@astryxdesign/core/Layout';
 import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
 
 import { t } from '@studio/i18n';
-import { GlyphCode, GlyphFiles, GlyphArtifact } from '../icons/glyphs.js';
+import { GlyphCode, GlyphComponents, GlyphFiles, GlyphArtifact } from '../icons/glyphs.js';
 import { OnlookMark } from '../icons/OnlookMark.js';
 import { REGION } from '../layout.js';
 import { HAIRLINE, SURFACE } from '../panels/rowGeometry.js';
@@ -20,6 +20,7 @@ const ITEM_BOX = { width: 'var(--size-element-lg)', height: 'var(--size-element-
 const VIEW_GLYPH: Record<LeftPanelView, typeof GlyphFiles> = {
   designs: GlyphFiles,
   artifacts: GlyphArtifact,
+  components: GlyphComponents,
   code: GlyphCode,
 };
 
@@ -116,7 +117,7 @@ export function RailView({ view, onView, head, foot, codeEnabled = false }: Rail
         value={view}
         onChange={(next) => {
           // The group reports a press on the ACTIVE toggle as null; the panel always shows one of the two, so that press is a no-op.
-          if (next === 'designs' || next === 'artifacts' || next === 'code') onView(next);
+          if (next === 'designs' || next === 'artifacts' || next === 'components' || next === 'code') onView(next);
         }}
         data-testid="rail-views"
       >

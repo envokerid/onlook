@@ -3,6 +3,7 @@ import { macFor, type ClientKind, type Via } from './clients.js';
 import { PAGE_FILE_TYPES } from './files.js';
 import { offersRunTools } from './run-tools.js';
 import { insideLibrary } from './where.js';
+import { OUTSIDE_AGENT_COMPONENT_LIBRARY } from '../../instructions/component-library.js';
 
 const primer = (mac: string) => `Onlook is a desktop app on ${mac}. A person uses it to see their running web apps live, in Frames on a canvas, and to watch work happen on them. get_onlook_guide has the details this leaves out.
 
@@ -31,6 +32,7 @@ const details = (fileToolsLine: string) => `More on how Onlook works:
 - create_image puts a picture on the canvas from a file inside the Project's folder.
 - Onlook serves a Project it made blank with its own server, which needs the folder's server.mjs as Onlook wrote it; leave that file as it is. In such a Project with no Frame, open_project starts the server if it stopped and puts a Frame on the page.
 ${fileToolsLine}
+${OUTSIDE_AGENT_COMPONENT_LIBRARY}
 - undo_canvas and redo_canvas step through canvas changes, the person's and yours alike.
 - emote floats a short burst of emoji up the person's canvas, marked with your name: a reaction to your own work, now and then, the way someone reacts on a video call.
 - Onlook changes nothing in a folder you opened on its own. If the person asks Onlook for a copy of it (Duplicate or New Project), Onlook makes a branch and a linked worktree in that repository for the copy.`;

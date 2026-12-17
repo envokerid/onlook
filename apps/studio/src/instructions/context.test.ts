@@ -256,3 +256,30 @@ describe('a Project shown in place (ONL-3462)', () => {
     expect(briefing(inPlace, { harness: 'claude' })).not.toContain(asks);
   });
 });
+
+describe('a project with a shadcn component library', () => {
+  for (const harness of ['claude', 'codex'] as const) {
+    it(`tells ${harness} to build reusable UI as components in the library's folder and compose pages from them`, () => {
+      const text = briefing(workspace, { harness, componentLibrary: { dir: 'src/components/ui', preview: false } })!;
+      expect(text).toContain('`src/components/ui`');
+      expect(text).toContain('shadcn/ui');
+      expect(text).toContain('Pages compose those components');
+      expect(text).not.toContain('.preview.tsx');
+    });
+  }
+
+  it('asks for a preview file beside each component when the project has a preview route', () => {
+    const text = briefing(workspace, { harness: 'claude', componentLibrary: { dir: 'src/components/ui', preview: true } })!;
+    expect(text).toContain('`<name>.preview.tsx`');
+    expect(text).toContain('`/preview/<name>`');
+  });
+
+  it('says nothing about a component library to a project without one', () => {
+    expect(briefing(workspace, { harness: 'claude' })).not.toContain('shadcn');
+  });
+
+  it('follows the react starter paragraph, which names the library without restating its rules', () => {
+    const text = briefing(workspace, { starter: reactStarter, componentLibrary: { dir: 'src/components/ui', preview: true } })!;
+    expect(text.indexOf(reactStarter.paragraph)).toBeLessThan(text.indexOf('keeps its reusable UI as shadcn/ui components'));
+  });
+});

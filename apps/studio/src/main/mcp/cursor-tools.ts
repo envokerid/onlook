@@ -21,6 +21,8 @@ import { elementFound, elementProbeScript, SELECTOR_LIMIT } from './element-poin
 import { outsideAnnotations, type OfferedToolName } from './offered.js';
 import { readPersonView, tabPlaceOf, type ScreenNow, type TabPlace, type TabWake } from './view.js';
 import { describeSelection, SOURCE_BUDGET_MS } from './selection.js';
+import { componentLibraryOf } from '../code/components.js';
+import { componentLibraryGuidance } from '../../instructions/component-library.js';
 import type { Front } from './first-connection.js';
 
 const logger = log('mcp');
@@ -228,6 +230,7 @@ async function projectView(desk: Seats, seat: string, access: ProjectAccess, cwd
   };
   const presence = desk.heldByOther(seat, cwd) ? undefined : desk.cursors.presenceOf(cwd);
   const target = presence?.target?.nodeId ?? null;
+  const library = componentLibraryOf(cwd);
   const fields = {
     tab: tabLine(place, screen.settingsOpen),
     window_on_screen: view.windowShown,
@@ -249,6 +252,7 @@ async function projectView(desk: Seats, seat: string, access: ProjectAccess, cwd
             arrived: view.cursor?.arrived ?? false,
             on_screen: view.cursor?.onScreen ?? false,
           },
+    ...(library === undefined ? {} : { component_library: { folder: library.dir, preview_route: library.preview, how_to_build: componentLibraryGuidance(library, 'person') } }),
   };
   return { ok: true, fields, screen };
 }

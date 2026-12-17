@@ -789,6 +789,20 @@ export function receiveRendererTelemetry(payload: RendererTelemetryEvent, render
       capture('artifact_refreshed', { count: payload.properties.count });
       return;
     }
+    case 'component_library_viewed': {
+      if (!isRecord(payload.properties)) return;
+      const { library, component_count } = payload.properties;
+      if ((library !== 'none' && library !== 'shadcn') || !isSeq(component_count)) return;
+      capture('component_library_viewed', { library, component_count });
+      return;
+    }
+    case 'component_preview_opened': {
+      if (!isRecord(payload.properties)) return;
+      const { outcome } = payload.properties;
+      if (outcome !== 'opened' && outcome !== 'focused' && outcome !== 'no_server') return;
+      capture('component_preview_opened', { outcome });
+      return;
+    }
     case 'artifact_export_panel_opened': {
       if (!isRecord(payload.properties)) return;
       const { selected_count } = payload.properties;
