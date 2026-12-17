@@ -19,7 +19,8 @@ import { noteCodeDirty } from './dirty.js';
 import { setWrittenPathsSink } from '../agent-host/written-paths.js';
 import { views } from '../tabs/views.js';
 import { listCodeFiles } from './list.js';
-import { listComponents } from './components.js';
+import { componentWatchTarget, listComponents } from './components.js';
+import { createComponentWatches } from './component-watch.js';
 import { readCodeFile } from './read.js';
 import { searchCode } from './search.js';
 import { writeCodeFile } from './write.js';
@@ -42,6 +43,11 @@ export function mapElementSource(worktree: string, request: CodeMapRequest): Pro
 const unaddressable = { ok: false, decline: 'unaddressable' } as const;
 const noProject = { ok: false, code: 'no-project' } as const;
 
+const componentWatches = createComponentWatches(
+  (root) => views.routeTo(root, IPC_EMIT.componentLibraryChanged, undefined),
+  (root) => views.openWorkspaces().has(root),
+);
+
 /** The door resolves the Project and refuses a foreign Canvas document; each channel contains its own target inside it (ONL-2563). */
 export function registerCodeHandlers(): void {
   setWrittenPathsSink((cwd, paths) => {
@@ -50,7 +56,11 @@ export function registerCodeHandlers(): void {
 
   handle(IPC_INVOKE.codeRead, (project, req): CodeReadResult => readCodeFile(project.root, req), () => noProject);
   handle(IPC_INVOKE.codeList, (project, req): CodeListResult => listCodeFiles(project.root, req), () => noProject);
-  handle(IPC_INVOKE.componentList, (project): ComponentListResult => listComponents(project.root), () => noProject);
+  handle(IPC_INVOKE.componentList, (project): ComponentListResult => {
+    const result = listComponents(project.root);
+    componentWatches.follow(project.root, componentWatchTarget(project.root));
+    return result;
+  }, () => noProject);
   handle(IPC_INVOKE.codeSearch, (project, req): CodeSearchResult => searchCode(project.root, req), () => noProject);
   on(IPC_SEND.codeDirty, (event, report: CodeDirtyReport) => {
     noteCodeDirty(event.sender.id, report.isDirty);

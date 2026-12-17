@@ -36,7 +36,8 @@ export function primeComponentLibrary(): Promise<void> {
   if (unsubscribe === undefined) {
     const offWritten = studio().onCodeWritten(() => { void refreshComponentLibrary(); });
     const offGit = studio().onGitStatusChanged(() => { void refreshComponentLibrary(); });
-    unsubscribe = () => { offWritten(); offGit(); };
+    const offChanged = studio().onComponentLibraryChanged(() => { void refreshComponentLibrary(); });
+    unsubscribe = () => { offWritten(); offGit(); offChanged(); };
   }
   return refreshComponentLibrary();
 }

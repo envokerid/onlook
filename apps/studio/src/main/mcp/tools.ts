@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { componentLibraryOf } from '../code/components.js';
 import { dirname } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -418,6 +419,11 @@ const blank = blankProjects({
 
 const isOpen = (path: string): boolean => openTabFor(path) !== undefined;
 
+function componentLibraryField(path: string): { componentLibrary?: { folder: string; previewRoute: boolean } } {
+  const library = componentLibraryOf(path);
+  return library === undefined ? {} : { componentLibrary: { folder: library.dir, previewRoute: library.preview } };
+}
+
 function projectList(via: Via): unknown {
   const tabs = tabHost()?.state();
   const activePath = tabs?.tabs.find((tab) => tab.id === tabs.activeId)?.workspacePath;
@@ -433,6 +439,7 @@ function projectList(via: Via): unknown {
         ...(place === undefined || via !== 'local' ? {} : place.kind === 'copy' ? { copyOf: place.source } : place.kind === 'worktree' ? { worktreeOf: place.source } : {}),
         missing: project.missing,
         fileTools: !project.missing && fileToolsReach(project.workspacePath, via),
+        ...(project.missing ? {} : componentLibraryField(project.workspacePath)),
         openInTab: openTabFor(project.workspacePath) !== undefined,
         activeTab: activePath !== undefined && canonicalPath(activePath) === canonicalPath(project.workspacePath),
       };
@@ -540,7 +547,9 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, via: Via, hook
   server.registerTool(
     'list_projects',
     {
-      description: "List Onlook's Workspaces (one per repository) and the Projects in each. A Project's `project` path is what the canvas tools take.",
+      description:
+        "List Onlook's Workspaces (one per repository) and the Projects in each. A Project's `project` path is what the canvas tools take. " +
+        "A Project with a componentLibrary keeps its reusable UI as shadcn/ui components the person browses in Onlook's Components panel: before you build UI in one, read how Onlook expects them in get_view for that Project or in get_onlook_guide.",
       annotations: outsideAnnotations('list_projects', { title: 'List Projects', readOnlyHint: true }),
     },
     counted('list_projects', hooks, () => Promise.resolve(text(JSON.stringify(projectList(via), null, 2)))) as never,

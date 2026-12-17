@@ -109,6 +109,21 @@ function locateLibrary(root: string): Located {
   return { kind: 'shadcn', dir: planned ?? candidates[0] ?? 'components/ui' };
 }
 
+function nearestFolder(root: string, dir: string): string | undefined {
+  for (let at = dir; at !== '.' && at !== ''; at = posix.dirname(at)) {
+    const verdict = resolveInWorktree(root, at);
+    if (verdict.ok && isDirectory(verdict.path)) return verdict.path;
+  }
+  return undefined;
+}
+
+/** The library's folder, or the nearest folder above it that exists, so the first component's arrival is seen too. */
+export function componentWatchTarget(root: string): string | undefined {
+  const located = locateLibrary(root);
+  if (located.kind !== 'shadcn') return undefined;
+  return located.path ?? nearestFolder(root, posix.dirname(located.dir));
+}
+
 export function listComponents(root: string): ComponentListResult {
   const located = locateLibrary(root);
   if (located.kind === 'none') return { ok: true, library: { kind: 'none' } };

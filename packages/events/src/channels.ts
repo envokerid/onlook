@@ -463,6 +463,7 @@ export const CHANNELS = {
     tabNotice: { name: 'notifications:toast', payload: of<TabNotice>(), tab: 'onTabNotice' },
     /** Per write, as the agent makes it; the panel decides what a change means for each tab (ONL-2563). */
     codeWritten: { name: 'code:written', payload: of<CodeWrittenReport>(), tab: 'onCodeWritten' },
+    componentLibraryChanged: { name: 'component:changed', payload: of<void>(), tab: 'onComponentLibraryChanged' },
     updateState: { name: 'update:state', payload: of<UpdateState>(), tab: 'onUpdateState', chrome: 'onUpdateState' },
     codexState: { name: 'codex:state', payload: of<CodexSetupState>(), tab: 'onCodexState' },
     claudeState: { name: 'claude:state', payload: of<ClaudeSetupState>(), tab: 'onClaudeState' },
