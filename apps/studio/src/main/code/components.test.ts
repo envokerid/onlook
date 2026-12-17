@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { componentWatchTarget, exportedComponents, listComponents, uiDirCandidates } from './components.js';
+import { aliasCandidates, componentWatchTargets, exportedComponents, listComponents, manifestFolders, parseJsonc, uiDirCandidates } from './components.js';
 
 const made: string[] = [];
 afterEach(() => {
@@ -21,6 +21,11 @@ function project(files: Record<string, string>): string {
 
 const manifest = (aliases: Record<string, string> = { ui: '@/components/ui' }): string => JSON.stringify({ style: 'new-york', aliases });
 
+const foldersOf = (root: string): unknown => {
+  const result = listComponents(root);
+  return result.ok && result.library.kind === 'shadcn' ? result.library.folders.map((folder) => [folder.dir, folder.components.map((c) => c.name)]) : result;
+};
+
 describe('where a components.json alias points', () => {
   it('tries src/ before the root for an aliased folder, as Vite and Next.js lay them out', () => {
     expect(uiDirCandidates('@/components/ui')).toEqual(['src/components/ui', 'components/ui']);
@@ -30,6 +35,17 @@ describe('where a components.json alias points', () => {
   it('takes a plain relative folder as written, and refuses one that climbs out', () => {
     expect(uiDirCandidates('./src/ui')).toEqual(['src/ui']);
     expect(uiDirCandidates('@/../outside')).toEqual([]);
+  });
+
+  it('follows the package\'s tsconfig paths first, from inside a monorepo package', () => {
+    const config = { base: 'packages/ui', paths: { '@workspace/ui/*': ['./src/*'], '@/*': ['./src/*'] } };
+    expect(aliasCandidates('@workspace/ui/components', 'packages/ui', config)[0]).toBe('packages/ui/src/components');
+    expect(aliasCandidates('@/components/ui', 'apps/web', { base: 'apps/web', paths: { '@/*': ['./*'] } })[0]).toBe('apps/web/components/ui');
+    expect(aliasCandidates('@/components/ui', 'apps/web', undefined)).toEqual(['apps/web/src/components/ui', 'apps/web/components/ui']);
+  });
+
+  it('reads a tsconfig with comments and trailing commas, leaving slashes inside strings alone', () => {
+    expect(parseJsonc('{\n  // paths\n  "a": "http://x/*", /* b */ "c": [1, 2,],\n}')).toEqual({ a: 'http://x/*', c: [1, 2] });
   });
 });
 
@@ -64,11 +80,13 @@ describe('listing a project\'s component library', () => {
       ok: true,
       library: {
         kind: 'shadcn',
-        dir: 'src/components/ui',
-        components: [
-          { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
-          { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardTitle'] },
-        ],
+        folders: [{
+          dir: 'src/components/ui',
+          components: [
+            { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
+            { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardTitle'] },
+          ],
+        }],
       },
     });
   });
@@ -78,13 +96,12 @@ describe('listing a project\'s component library', () => {
       'components.json': manifest({ components: '@/components' }),
       'components/ui/input.tsx': 'export { Input };',
     });
-    const result = listComponents(root);
-    expect(result.ok && result.library.kind === 'shadcn' ? result.library.dir : undefined).toBe('components/ui');
+    expect(foldersOf(root)).toEqual([['components/ui', ['input']]]);
   });
 
   it('names the folder it expects when the library has no components yet', () => {
     const root = project({ 'components.json': manifest(), 'src/main.tsx': '' });
-    expect(listComponents(root)).toEqual({ ok: true, library: { kind: 'shadcn', dir: 'src/components/ui', components: [] } });
+    expect(foldersOf(root)).toEqual([['src/components/ui', []]]);
   });
 
   it('refuses a components.json it cannot parse', () => {
@@ -95,15 +112,64 @@ describe('listing a project\'s component library', () => {
     const outside = project({ 'secret.tsx': 'export function Secret() {}' });
     const root = project({ 'components.json': manifest(), 'src/components/ui/button.tsx': 'export function Button() {}' });
     symlinkSync(join(outside, 'secret.tsx'), join(root, 'src/components/ui/secret.tsx'));
-    const result = listComponents(root);
-    expect(result.ok && result.library.kind === 'shadcn' ? result.library.components.map((c) => c.name) : []).toEqual(['button']);
+    expect(foldersOf(root)).toEqual([['src/components/ui', ['button']]]);
   });
 
   it('watches the library folder, or the nearest folder above it until the library exists', () => {
     const waiting = project({ 'components.json': manifest(), 'src/main.tsx': '' });
-    expect(componentWatchTarget(waiting)).toBe(realpathSync(join(waiting, 'src')));
+    expect(componentWatchTargets(waiting)).toEqual([join(waiting, 'src')]);
     const ready = project({ 'components.json': manifest(), 'src/components/ui/button.tsx': '' });
-    expect(componentWatchTarget(ready)).toBe(realpathSync(join(ready, 'src/components/ui')));
-    expect(componentWatchTarget(project({ 'src/main.tsx': '' }))).toBeUndefined();
+    expect(componentWatchTargets(ready)).toEqual([join(ready, 'src/components/ui')]);
+    expect(componentWatchTargets(project({ 'src/main.tsx': '' }))).toEqual([]);
+  });
+});
+
+describe('a monorepo', () => {
+  const tsconfig = (paths: Record<string, string[]>): string => `{\n  // shadcn reads these\n  "compilerOptions": { "paths": ${JSON.stringify(paths)}, },\n}`;
+
+  it('finds a components.json inside an app, resolving its alias through that app\'s tsconfig', () => {
+    const root = project({
+      'package.json': '{}',
+      'apps/web/components.json': manifest(),
+      'apps/web/tsconfig.json': tsconfig({ '@/*': ['./src/*'] }),
+      'apps/web/src/components/ui/button.tsx': 'export function Button() {}',
+    });
+    expect(foldersOf(root)).toEqual([['apps/web/src/components/ui', ['button']]]);
+    expect(componentWatchTargets(root)).toEqual([join(root, 'apps/web/src/components/ui')]);
+  });
+
+  it('lists the shared ui package and an app pointing into it once, and an app with its own library beside it', () => {
+    const root = project({
+      'packages/ui/components.json': manifest({ ui: '@workspace/ui/components' }),
+      'packages/ui/tsconfig.json': tsconfig({ '@workspace/ui/*': ['./src/*'] }),
+      'packages/ui/src/components/button.tsx': 'export function Button() {}',
+      'apps/web/components.json': manifest({ ui: '@workspace/ui/components' }),
+      'apps/web/tsconfig.json': tsconfig({ '@workspace/ui/*': ['../../packages/ui/src/*'] }),
+      'apps/docs/components.json': manifest(),
+      'apps/docs/components/ui/callout.tsx': 'export function Callout() {}',
+    });
+    expect(foldersOf(root)).toEqual([
+      ['apps/docs/components/ui', ['callout']],
+      ['packages/ui/src/components', ['button']],
+    ]);
+  });
+
+  it('never searches node_modules, build output or hidden folders', () => {
+    const root = project({
+      'node_modules/kit/components.json': manifest(),
+      '.next/components.json': manifest(),
+      'dist/components.json': manifest(),
+      'apps/web/components.json': manifest(),
+    });
+    expect(manifestFolders(root)).toEqual(['apps/web']);
+  });
+
+  it('lists the libraries it can read when one components.json is malformed', () => {
+    const root = project({
+      'apps/broken/components.json': '{ nope',
+      'apps/web/components.json': manifest(),
+      'apps/web/src/components/ui/button.tsx': 'export function Button() {}',
+    });
+    expect(foldersOf(root)).toEqual([['apps/web/src/components/ui', ['button']]]);
   });
 });

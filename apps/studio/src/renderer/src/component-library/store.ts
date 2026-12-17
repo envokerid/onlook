@@ -47,6 +47,6 @@ export function reportComponentLibraryViewed(): void {
   if (library === null) return;
   studio().telemetryEvent({
     event: 'component_library_viewed',
-    properties: { library: library.kind, component_count: library.kind === 'shadcn' ? library.components.length : 0 },
+    properties: { library: library.kind, component_count: library.kind === 'shadcn' ? library.folders.reduce((count, folder) => count + folder.components.length, 0) : 0 },
   });
 }

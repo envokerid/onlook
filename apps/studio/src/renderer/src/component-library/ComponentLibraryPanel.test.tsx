@@ -13,12 +13,16 @@ describe('the Components panel', () => {
   it('lists each component by its file name with what it exports, under the folder it came from', () => {
     const html = render({
       kind: 'shadcn',
-      dir: 'src/components/ui',
-      components: [
-        { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
-        { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardHeader'] },
-      ],
+      folders: [{
+        dir: 'src/components/ui',
+        components: [
+          { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
+          { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardHeader'] },
+        ],
+      }],
     });
+    expect(html).toContain('data-testid="component-library-dir"');
+    expect(html).not.toContain('component-library-folder');
     expect(html).toContain('src/components/ui');
     expect(html.match(/data-testid="component-library-row"/g)).toHaveLength(2);
     expect(html).toContain('Card, CardHeader');
@@ -32,8 +36,21 @@ describe('the Components panel', () => {
   });
 
   it('names the folder when the library has no components yet', () => {
-    const html = render({ kind: 'shadcn', dir: 'components/ui', components: [] });
+    const html = render({ kind: 'shadcn', folders: [{ dir: 'components/ui', components: [] }] });
     expect(html).toContain(t('rail.components.none', { dir: 'components/ui' }));
+  });
+
+  it('groups a monorepo\'s components under the folder each came from', () => {
+    const html = render({
+      kind: 'shadcn',
+      folders: [
+        { dir: 'apps/web/src/components/ui', components: [{ name: 'button', path: 'apps/web/src/components/ui/button.tsx', exports: ['Button'] }] },
+        { dir: 'packages/ui/src/components', components: [] },
+      ],
+    });
+    expect(html.match(/data-testid="component-library-folder"/g)).toHaveLength(2);
+    expect(html).not.toContain('data-testid="component-library-dir"');
+    expect(html).toContain(t('rail.components.none', { dir: 'packages/ui/src/components' }));
   });
 
   it('offers a retry when the list could not be read', () => {

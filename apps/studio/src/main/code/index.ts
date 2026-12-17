@@ -19,7 +19,7 @@ import { noteCodeDirty } from './dirty.js';
 import { setWrittenPathsSink } from '../agent-host/written-paths.js';
 import { views } from '../tabs/views.js';
 import { listCodeFiles } from './list.js';
-import { componentWatchTarget, listComponents } from './components.js';
+import { componentWatchTargets, listComponents } from './components.js';
 import { createComponentWatches } from './component-watch.js';
 import { readCodeFile } from './read.js';
 import { searchCode } from './search.js';
@@ -58,7 +58,7 @@ export function registerCodeHandlers(): void {
   handle(IPC_INVOKE.codeList, (project, req): CodeListResult => listCodeFiles(project.root, req), () => noProject);
   handle(IPC_INVOKE.componentList, (project): ComponentListResult => {
     const result = listComponents(project.root);
-    componentWatches.follow(project.root, componentWatchTarget(project.root));
+    componentWatches.follow(project.root, componentWatchTargets(project.root));
     return result;
   }, () => noProject);
   handle(IPC_INVOKE.codeSearch, (project, req): CodeSearchResult => searchCode(project.root, req), () => noProject);

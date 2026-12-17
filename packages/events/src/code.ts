@@ -75,10 +75,16 @@ export interface ComponentEntry {
   exports: readonly string[];
 }
 
-/** `none` when the Project has no `components.json`. */
+export interface ComponentFolder {
+  /** The folder a `components.json`'s `ui` alias names, relative to the Project root; it may not exist yet. */
+  dir: string;
+  components: readonly ComponentEntry[];
+}
+
+/** `none` when no `components.json` was found; a monorepo can have one per app or package. */
 export type ComponentLibrary =
   | { kind: 'none' }
-  | { kind: 'shadcn'; dir: string; components: readonly ComponentEntry[] };
+  | { kind: 'shadcn'; folders: readonly ComponentFolder[] };
 
 export type ComponentListResult =
   | { ok: true; library: ComponentLibrary }

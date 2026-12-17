@@ -344,11 +344,13 @@ const answers: Omit<StudioBridge, Inert> & Partial<Pick<StudioBridge, Inert>> = 
     ok: true as const,
     library: {
       kind: 'shadcn' as const,
-      dir: 'src/components/ui',
-      components: [
+      folders: [{
+        dir: 'src/components/ui',
+        components: [
         { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
         { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardHeader', 'CardTitle', 'CardContent'] },
       ],
+      }],
     },
   }),
   codeSearch: async () => ({ ok: true as const, names: [], contents: [], truncated: false }),
