@@ -340,6 +340,17 @@ const answers: Omit<StudioBridge, Inert> & Partial<Pick<StudioBridge, Inert>> = 
     snapshot: LAB_CODE_SNAPSHOT,
   }),
   codeList: async () => ({ ok: true as const, files: LAB_CODE_FILES, truncated: false }),
+  componentList: async () => ({
+    ok: true as const,
+    library: {
+      kind: 'shadcn' as const,
+      dir: 'src/components/ui',
+      components: [
+        { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
+        { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardHeader', 'CardTitle', 'CardContent'] },
+      ],
+    },
+  }),
   codeSearch: async () => ({ ok: true as const, names: [], contents: [], truncated: false }),
   codeWrite: async (req) => ({ ok: true as const, path: req.path, snapshot: req.expected }),
   codeIdentify: async () => ({

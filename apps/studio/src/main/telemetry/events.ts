@@ -783,6 +783,7 @@ export interface TelemetryEventMap {
     count: number;
   };
   artifact_export_panel_opened: Forwarded<'artifact_export_panel_opened'>;
+  component_library_viewed: Forwarded<'component_library_viewed'>;
   artifact_export_batch: Forwarded<'artifact_export_batch'>;
   artifact_edited: {
     page_count: number;

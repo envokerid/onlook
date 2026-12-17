@@ -196,6 +196,7 @@ export const RENDERER_LAYERS: Readonly<Record<string, Layer>> = {
   chat: 'features',
   cloud: 'features',
   code: 'features',
+  'component-library': 'features',
   create: 'features',
   'github-import': 'features',
   login: 'features',

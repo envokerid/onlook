@@ -70,6 +70,7 @@ import type {
 import type {
   CodeListRequest,
   CodeListResult,
+  ComponentListResult,
   CodeReadRequest,
   CodeReadResult,
   CodeSearchRequest,
@@ -293,6 +294,7 @@ export const CHANNELS = {
     /** Worktree-relative paths only: main takes the project from the asking view, and each channel contains its own target inside it (ONL-2563). */
     codeRead: { name: 'code:read', from: TAB, scope: 'project', request: one<CodeReadRequest>(), response: of<CodeReadResult>(), tab: 'codeRead' },
     codeList: { name: 'code:list', from: TAB, scope: 'project', request: one<CodeListRequest>(), response: of<CodeListResult>(), tab: 'codeList' },
+    componentList: { name: 'component:list', from: TAB, scope: 'project', request: none, response: of<ComponentListResult>(), tab: 'componentList' },
     codeSearch: { name: 'code:search', from: TAB, scope: 'project', request: one<CodeSearchRequest>(), response: of<CodeSearchResult>(), tab: 'codeSearch' },
     /** The expected snapshot travels in and the new one travels out, so the same tab can be saved twice (ONL-2563). */
     codeWrite: { name: 'code:write', from: TAB, scope: 'project', request: one<CodeWriteRequest>(), response: of<CodeWriteResult>(), tab: 'codeWrite' },
@@ -461,6 +463,7 @@ export const CHANNELS = {
     tabNotice: { name: 'notifications:toast', payload: of<TabNotice>(), tab: 'onTabNotice' },
     /** Per write, as the agent makes it; the panel decides what a change means for each tab (ONL-2563). */
     codeWritten: { name: 'code:written', payload: of<CodeWrittenReport>(), tab: 'onCodeWritten' },
+    componentLibraryChanged: { name: 'component:changed', payload: of<void>(), tab: 'onComponentLibraryChanged' },
     updateState: { name: 'update:state', payload: of<UpdateState>(), tab: 'onUpdateState', chrome: 'onUpdateState' },
     codexState: { name: 'codex:state', payload: of<CodexSetupState>(), tab: 'onCodexState' },
     claudeState: { name: 'claude:state', payload: of<ClaudeSetupState>(), tab: 'onClaudeState' },
