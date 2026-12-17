@@ -1,0 +1,22 @@
+@layer app {
+  .component-library-row {
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% + var(--spacing-2) * 2);
+    min-width: 0;
+    padding: var(--spacing-1-5) var(--spacing-2);
+    margin-inline: calc(var(--spacing-2) * -1);
+    border: 0;
+    border-radius: var(--radius-element);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .component-library-row:hover,
+  .component-library-row:focus-visible {
+    background-color: var(--color-overlay-pressed);
+  }
+}

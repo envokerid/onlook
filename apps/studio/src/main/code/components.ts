@@ -9,8 +9,14 @@ const MAX_MANIFEST_BYTES = 64 * 1024;
 const MAX_SOURCE_BYTES = 256 * 1024;
 const MAX_COMPONENTS = 500;
 const SOURCE = /\.(tsx|jsx)$/;
-const NOT_A_COMPONENT = /\.(test|spec|stories)\.[jt]sx$/;
+const NOT_A_COMPONENT = /\.(test|spec|stories|preview)\.[jt]sx$/;
 const PASCAL = /^[A-Z][A-Za-z0-9_]*$/;
+const PREVIEW_ROUTES = [
+  'src/routes/preview.$name.tsx',
+  'src/routes/preview/$name.tsx',
+  'app/preview/[name]/page.tsx',
+  'src/app/preview/[name]/page.tsx',
+];
 
 function isDirectory(path: string): boolean {
   try {
@@ -64,6 +70,17 @@ export function exportedComponents(source: string): string[] {
   return [...names].filter((name) => PASCAL.test(name));
 }
 
+function hasPreviewRoute(root: string): boolean {
+  return PREVIEW_ROUTES.some((route) => {
+    const verdict = resolveInWorktree(root, route);
+    try {
+      return verdict.ok && statSync(verdict.path).isFile();
+    } catch {
+      return false;
+    }
+  });
+}
+
 type Located =
   | { kind: 'none' }
   | { kind: 'unreadable' }
@@ -97,7 +114,8 @@ export function listComponents(root: string): ComponentListResult {
   if (located.kind === 'none') return { ok: true, library: { kind: 'none' } };
   if (located.kind === 'unreadable') return { ok: false, code: 'unreadable' };
   const { dir, path: dirPath } = located;
-  if (dirPath === undefined) return { ok: true, library: { kind: 'shadcn', dir, components: [] } };
+  const preview = hasPreviewRoute(root);
+  if (dirPath === undefined) return { ok: true, library: { kind: 'shadcn', dir, preview, components: [] } };
   let names: string[];
   try {
     names = readdirSync(dirPath).filter((name) => SOURCE.test(name) && !NOT_A_COMPONENT.test(name)).sort();
@@ -114,11 +132,11 @@ export function listComponents(root: string): ComponentListResult {
     if (source === undefined) continue;
     components.push({ name: file.replace(SOURCE, ''), path, exports: exportedComponents(source) });
   }
-  return { ok: true, library: { kind: 'shadcn', dir, components } };
+  return { ok: true, library: { kind: 'shadcn', dir, preview, components } };
 }
 
 /** The `ui` folder a Project's `components.json` points at, whether or not it exists yet. */
-export function componentLibraryDir(root: string): string | undefined {
+export function componentLibraryOf(root: string): { dir: string; preview: boolean } | undefined {
   const located = locateLibrary(root);
-  return located.kind === 'shadcn' ? located.dir : undefined;
+  return located.kind === 'shadcn' ? { dir: located.dir, preview: hasPreviewRoute(root) } : undefined;
 }

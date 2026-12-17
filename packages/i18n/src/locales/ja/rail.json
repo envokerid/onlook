@@ -14,6 +14,8 @@
   "rail.components.none": "{dir} にはまだコンポーネントがありません。",
   "rail.components.error": "このプロジェクトのコンポーネントを読み込めませんでした。",
   "rail.components.retry": "再試行",
+  "rail.components.noPreview": "このプロジェクトにはプレビューページがないため、コンポーネントをまだキャンバスで開けません。/preview/<name> にプレビューページを追加するようエージェントに依頼してください。",
+  "rail.components.noServer": "コンポーネントをプレビューするには、プロジェクトの開発サーバーを起動してください。",
   "rail.code": "コード",
   "rail.help": "ヘルプ",
   "rail.help.reportIssue": "問題を報告",

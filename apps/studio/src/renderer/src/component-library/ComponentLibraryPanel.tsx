@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
+import { useToast } from '@astryxdesign/core/Toast';
 import { Button } from '@astryxdesign/core/Button';
 import { VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
-import type { ComponentLibrary } from '@studio/events';
+import type { ComponentEntry, ComponentLibrary } from '@studio/events';
 import { t } from '@studio/i18n';
 import { HAIRLINE, SURFACE } from '../panels/rowGeometry.js';
-import { primeComponentLibrary, refreshComponentLibrary, reportComponentLibraryViewed, useComponentLibrary } from './store.js';
+import { primeComponentLibrary, refreshComponentLibrary, reportComponentLibraryViewed, reportComponentPreviewOpened, useComponentLibrary } from './store.js';
+import './componentLibrary.css';
 
 const ONE_LINE = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
@@ -14,9 +16,24 @@ export interface ComponentLibraryPanelProps {
   library: ComponentLibrary | null;
   error: boolean;
   onRetry: () => void;
+  /** Absent where nothing can show a preview, such as a showroom. */
+  onOpen?: (name: string) => void;
 }
 
-function Body({ library, error, onRetry }: ComponentLibraryPanelProps): React.JSX.Element | null {
+export type ComponentPreviewOpening = 'opened' | 'focused' | 'no_server';
+
+function RowText({ component }: { component: ComponentEntry }): React.JSX.Element {
+  return (
+    <VStack gap={0.5} style={{ minWidth: 0 }}>
+      <Text size="sm" weight="medium" color="primary" style={ONE_LINE}>{component.name}</Text>
+      {component.exports.length > 0 && (
+        <Text size="xsm" color="secondary" style={ONE_LINE}>{component.exports.join(', ')}</Text>
+      )}
+    </VStack>
+  );
+}
+
+function Body({ library, error, onRetry, onOpen }: ComponentLibraryPanelProps): React.JSX.Element | null {
   if (error) {
     return (
       <VStack gap={2} align="start">
@@ -37,19 +54,26 @@ function Body({ library, error, onRetry }: ComponentLibraryPanelProps): React.JS
   if (library.components.length === 0) {
     return <Text size="sm" color="secondary" data-testid="component-library-none">{t('rail.components.none', { dir: library.dir })}</Text>;
   }
+  const open = library.preview ? onOpen : undefined;
   return (
-    <ul aria-label={t('rail.components')} data-testid="component-library-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {library.components.map((component) => (
-        <li key={component.path} data-testid="component-library-row" title={component.path} style={{ paddingBlock: 'var(--spacing-1-5)', minWidth: 0 }}>
-          <VStack gap={0.5} style={{ minWidth: 0 }}>
-            <Text size="sm" weight="medium" color="primary" style={ONE_LINE}>{component.name}</Text>
-            {component.exports.length > 0 && (
-              <Text size="xsm" color="secondary" style={ONE_LINE}>{component.exports.join(', ')}</Text>
+    <VStack gap={2} style={{ minWidth: 0 }}>
+      {!library.preview && (
+        <Text size="xsm" color="secondary" data-testid="component-library-no-preview">{t('rail.components.noPreview')}</Text>
+      )}
+      <ul aria-label={t('rail.components')} data-testid="component-library-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {library.components.map((component) => (
+          <li key={component.path} data-testid="component-library-row" title={component.path} style={{ minWidth: 0 }}>
+            {open === undefined ? (
+              <div style={{ paddingBlock: 'var(--spacing-1-5)' }}><RowText component={component} /></div>
+            ) : (
+              <button type="button" className="component-library-row" data-testid="component-library-open" onClick={() => open(component.name)}>
+                <RowText component={component} />
+              </button>
             )}
-          </VStack>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+    </VStack>
   );
 }
 
@@ -72,11 +96,17 @@ export function ComponentLibraryPanel(props: ComponentLibraryPanelProps): React.
 
 const retry = (): void => { void refreshComponentLibrary(); };
 
-export function ComponentsSurface(): React.JSX.Element {
+export function ComponentsSurface({ openPreview }: { openPreview: (name: string) => ComponentPreviewOpening }): React.JSX.Element {
   const { library, error } = useComponentLibrary();
+  const showToast = useToast();
+  const onOpen = (name: string): void => {
+    const outcome = openPreview(name);
+    reportComponentPreviewOpened(outcome);
+    if (outcome === 'no_server') showToast({ body: t('rail.components.noServer'), type: 'info' });
+  };
   // Read once the view is on screen, not at mount: the panel is behind a rail press.
   useEffect(() => {
     void primeComponentLibrary().then(reportComponentLibraryViewed);
   }, []);
-  return <ComponentLibraryPanel library={library} error={error} onRetry={retry} />;
+  return <ComponentLibraryPanel library={library} error={error} onRetry={retry} onOpen={onOpen} />;
 }

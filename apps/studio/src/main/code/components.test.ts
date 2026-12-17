@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { reactFiles } from '../starter/adapters/react.js';
 import { writeScaffold } from '../starter/scaffold.js';
-import { componentLibraryDir, exportedComponents, listComponents, uiDirCandidates } from './components.js';
+import { componentLibraryOf, exportedComponents, listComponents, uiDirCandidates } from './components.js';
 
 const made: string[] = [];
 afterEach(() => {
@@ -53,13 +53,14 @@ describe('listing a project\'s component library', () => {
     expect(listComponents(project({ 'index.html': '<p></p>' }))).toEqual({ ok: true, library: { kind: 'none' } });
   });
 
-  it('lists the ui folder of a Vite layout by file name, skipping tests and stories', () => {
+  it('lists the ui folder of a Vite layout by file name, skipping tests, stories and previews', () => {
     const root = project({
       'components.json': manifest(),
       'src/components/ui/card.tsx': 'export { Card, CardTitle };',
       'src/components/ui/button.tsx': 'export function Button() {}',
       'src/components/ui/button.test.tsx': 'export function ButtonTest() {}',
       'src/components/ui/button.stories.tsx': 'export const Primary = {};',
+      'src/components/ui/button.preview.tsx': 'export default function ButtonPreview() {}',
       'src/components/ui/index.ts': 'export * from "./button";',
     });
     expect(listComponents(root)).toEqual({
@@ -67,6 +68,7 @@ describe('listing a project\'s component library', () => {
       library: {
         kind: 'shadcn',
         dir: 'src/components/ui',
+        preview: false,
         components: [
           { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },
           { name: 'card', path: 'src/components/ui/card.tsx', exports: ['Card', 'CardTitle'] },
@@ -86,8 +88,8 @@ describe('listing a project\'s component library', () => {
 
   it('names the folder it expects when the library has no components yet', () => {
     const root = project({ 'components.json': manifest(), 'src/main.tsx': '' });
-    expect(listComponents(root)).toEqual({ ok: true, library: { kind: 'shadcn', dir: 'src/components/ui', components: [] } });
-    expect(componentLibraryDir(root)).toBe('src/components/ui');
+    expect(listComponents(root)).toEqual({ ok: true, library: { kind: 'shadcn', dir: 'src/components/ui', preview: false, components: [] } });
+    expect(componentLibraryOf(root)).toEqual({ dir: 'src/components/ui', preview: false });
   });
 
   it('refuses a components.json it cannot parse', () => {
@@ -102,7 +104,12 @@ describe('listing a project\'s component library', () => {
     expect(result.ok && result.library.kind === 'shadcn' ? result.library.components.map((c) => c.name) : []).toEqual(['button']);
   });
 
-  it('lists the React starter\'s own Button', () => {
+  it('finds a Next.js preview route', () => {
+    const root = project({ 'components.json': manifest({ components: '@/components' }), 'components/ui/input.tsx': '', 'app/preview/[name]/page.tsx': '' });
+    expect(componentLibraryOf(root)).toEqual({ dir: 'components/ui', preview: true });
+  });
+
+  it('lists the React starter\'s own Button, with its preview route', () => {
     const root = project({});
     writeScaffold(root, reactFiles());
     expect(listComponents(root)).toEqual({
@@ -110,6 +117,7 @@ describe('listing a project\'s component library', () => {
       library: {
         kind: 'shadcn',
         dir: 'src/components/ui',
+        preview: true,
         components: [{ name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] }],
       },
     });

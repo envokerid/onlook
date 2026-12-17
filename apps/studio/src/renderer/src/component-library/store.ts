@@ -41,6 +41,10 @@ export function primeComponentLibrary(): Promise<void> {
   return refreshComponentLibrary();
 }
 
+export function reportComponentPreviewOpened(outcome: 'opened' | 'focused' | 'no_server'): void {
+  studio().telemetryEvent({ event: 'component_preview_opened', properties: { outcome } });
+}
+
 export function reportComponentLibraryViewed(): void {
   const { library } = useComponentLibrary.getState();
   if (library === null) return;

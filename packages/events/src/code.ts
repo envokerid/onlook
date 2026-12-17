@@ -78,7 +78,7 @@ export interface ComponentEntry {
 /** `none` when the Project has no `components.json`. */
 export type ComponentLibrary =
   | { kind: 'none' }
-  | { kind: 'shadcn'; dir: string; components: readonly ComponentEntry[] };
+  | { kind: 'shadcn'; dir: string; preview: boolean; components: readonly ComponentEntry[] };
 
 export type ComponentListResult =
   | { ok: true; library: ComponentLibrary }

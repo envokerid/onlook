@@ -5,3 +5,4 @@
 - From `rail.components.caption`: The word printed under the Components icon, under the same limits as `rail.artifacts.caption`: the same word as `rail.components`, split with a \n where it breaks most naturally when it is longer than a line.
 - From `rail.components.none`: `{dir}` holds a folder path inside the project, such as src/components/ui, in Latin script.
 - From `rail.components.empty.body`: shadcn/ui and components.json are a library's and a file's names; keep them in Latin script as written.
+- From `rail.components.noPreview`: /preview/<name> is a URL pattern the agent types into the project; keep it in Latin script exactly as written.

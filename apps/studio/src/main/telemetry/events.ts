@@ -782,6 +782,7 @@ export interface TelemetryEventMap {
   };
   artifact_export_panel_opened: Forwarded<'artifact_export_panel_opened'>;
   component_library_viewed: Forwarded<'component_library_viewed'>;
+  component_preview_opened: Forwarded<'component_preview_opened'>;
   artifact_export_batch: Forwarded<'artifact_export_batch'>;
   artifact_edited: {
     page_count: number;

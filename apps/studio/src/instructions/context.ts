@@ -30,17 +30,24 @@ export interface BriefingContext {
   /** The interface language's English name; absent for English. */
   interfaceLanguage?: string;
   /** The `ui` folder from the Project's `components.json`; absent when it has none. */
-  componentLibrary?: { dir: string };
+  componentLibrary?: { dir: string; preview: boolean };
 }
 
-function componentLibraryGuidance(dir: string): string {
+function componentLibraryGuidance({ dir, preview }: { dir: string; preview: boolean }): string {
+  const previews = preview
+    ? ' Each component has a `<name>.preview.tsx` beside it whose default export shows it in use: its variants, ' +
+      'sizes and states, filled with realistic content and composed the way a page would use it. Onlook opens ' +
+      '`/preview/<name>` in a frame when the user picks the component in the Components panel, so a component you ' +
+      'add or change gets its preview file written or updated in the same change.'
+    : '';
   return (
     `This project keeps its reusable UI as shadcn/ui components, one component per file in \`${dir}\`, ` +
     'which the user browses in Onlook’s Components panel. Each reusable piece of the design is a component ' +
     'there, written the way shadcn writes them and the existing ones are: variants through `cva`, classes merged ' +
     'with `cn`, `className` and the native props passed through. Pages compose those components and import them ' +
     'through the project’s alias rather than repeating their markup, and a pattern used more than once becomes ' +
-    'one. When shadcn already ships the component, it is added with the shadcn CLI, not written by hand.'
+    'one. When shadcn already ships the component, it is added with the shadcn CLI, not written by hand.' +
+    previews
   );
 }
 
@@ -232,7 +239,7 @@ export function briefing(
       'second copy. Only use server_running to report an already-existing server not launched by ' +
       'the saved setup runtime. Onlook ends its saved processes when the project’s last tab closes.',
     ...starterParagraph,
-    ...(context.componentLibrary === undefined ? [] : ['', componentLibraryGuidance(context.componentLibrary.dir)]),
+    ...(context.componentLibrary === undefined ? [] : ['', componentLibraryGuidance(context.componentLibrary)]),
     '',
     'A frame shows the live site, not a screenshot. `list_frames` is the state of that canvas ' +
       `and the tools beside it are the verbs: ${arrangeVerbs}. ` +

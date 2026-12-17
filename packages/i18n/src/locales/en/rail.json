@@ -14,6 +14,8 @@
   "rail.components.none": "No components in {dir} yet.",
   "rail.components.error": "Couldn't read this project's components.",
   "rail.components.retry": "Try again",
+  "rail.components.noPreview": "This project has no preview page, so components can't open on the canvas yet. Ask the agent to add one at /preview/<name>.",
+  "rail.components.noServer": "Start the project's dev server to preview its components.",
   "rail.code": "Code",
   "rail.help": "Help",
   "rail.help.reportIssue": "Report an issue",

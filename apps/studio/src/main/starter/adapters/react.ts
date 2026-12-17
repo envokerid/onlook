@@ -196,6 +196,49 @@ function Index() {
 }
 `;
 
+const PREVIEW_ROUTE_TSX = `/// <reference types="vite/client" />
+import { createFileRoute } from '@tanstack/react-router';
+import type { ComponentType, ReactNode } from 'react';
+
+const previews = import.meta.glob<{ default: ComponentType }>('../components/ui/*.preview.tsx', { eager: true });
+const sources = import.meta.glob<Record<string, unknown>>(['../components/ui/*.tsx', '!../components/ui/*.preview.tsx'], { eager: true });
+
+export const Route = createFileRoute('/preview/$name')({ component: Preview });
+
+function exportName(file: string): string {
+  return file.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
+}
+
+function Preview() {
+  const { name } = Route.useParams();
+  const Example = previews[\`../components/ui/\${name}.preview.tsx\`]?.default;
+  const Component = sources[\`../components/ui/\${name}.tsx\`]?.[exportName(name)] as ComponentType<{ children?: ReactNode }> | undefined;
+  return (
+    <main className="flex min-h-screen flex-wrap items-center justify-center gap-4 p-8">
+      {Example ? <Example /> : Component ? <Component>{exportName(name)}</Component> : <p className="text-muted-foreground">src/components/ui/{name}.tsx not found</p>}
+    </main>
+  );
+}
+`;
+
+const BUTTON_PREVIEW_TSX = `import { Button } from './button';
+
+export default function ButtonPreview() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button>Button</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="destructive">Destructive</Button>
+      <Button variant="link">Link</Button>
+      <Button size="sm">Small</Button>
+      <Button size="lg">Large</Button>
+    </div>
+  );
+}
+`;
+
 // Generated, and shipped in the init commit: a reopen renders before the plugin's first regeneration.
 const ROUTE_TREE_GEN_TS = `/* eslint-disable */
 
@@ -209,33 +252,43 @@ const ROUTE_TREE_GEN_TS = `/* eslint-disable */
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PreviewNameRouteImport } from './routes/preview.$name'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreviewNameRoute = PreviewNameRouteImport.update({
+  id: '/preview/$name',
+  path: '/preview/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/preview/$name': typeof PreviewNameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/preview/$name': typeof PreviewNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/preview/$name': typeof PreviewNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/preview/$name'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/preview/$name'
+  id: '__root__' | '/' | '/preview/$name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PreviewNameRoute: typeof PreviewNameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -247,11 +300,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preview/$name': {
+      id: '/preview/$name'
+      path: '/preview/$name'
+      fullPath: '/preview/$name'
+      preLoaderRoute: typeof PreviewNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PreviewNameRoute: PreviewNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
@@ -361,10 +422,12 @@ export function reactFiles(manager?: ManagerChoice): Readonly<Record<string, str
     'src/main.tsx': MAIN_TSX,
     'src/routes/__root.tsx': ROOT_ROUTE_TSX,
     'src/routes/index.tsx': INDEX_ROUTE_TSX,
+    'src/routes/preview.$name.tsx': PREVIEW_ROUTE_TSX,
     'src/routeTree.gen.ts': ROUTE_TREE_GEN_TS,
     'src/styles.css': STYLES_CSS,
     'src/lib/utils.ts': UTILS_TS,
     'src/components/ui/button.tsx': BUTTON_TSX,
+    'src/components/ui/button.preview.tsx': BUTTON_PREVIEW_TSX,
     [STARTER_SERVER_FILE]: SERVER_MJS,
   };
 }

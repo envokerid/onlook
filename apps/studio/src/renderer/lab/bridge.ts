@@ -344,6 +344,7 @@ const answers: Omit<StudioBridge, Inert> & Partial<Pick<StudioBridge, Inert>> = 
     ok: true as const,
     library: {
       kind: 'shadcn' as const,
+      preview: true,
       dir: 'src/components/ui',
       components: [
         { name: 'button', path: 'src/components/ui/button.tsx', exports: ['Button'] },

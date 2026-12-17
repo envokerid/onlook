@@ -53,6 +53,13 @@ describe('the react adapter', () => {
     expect(files['vite.config.ts']).toContain('tailwindcss()');
   });
 
+  test('it serves each component at /preview/<name>, from the preview file beside it', () => {
+    expect(files['src/routes/preview.$name.tsx']).toContain("createFileRoute('/preview/$name')");
+    expect(files['src/routes/preview.$name.tsx']).toContain("import.meta.glob<{ default: ComponentType }>('../components/ui/*.preview.tsx'");
+    expect(files['src/routeTree.gen.ts']).toContain("import { Route as PreviewNameRouteImport } from './routes/preview.$name'");
+    expect(files['src/components/ui/button.preview.tsx']).toContain("import { Button } from './button';");
+  });
+
   test('the router plugin is registered before the React plugin', () => {
     const config = files['vite.config.ts']!;
     expect(config.indexOf('tanstackRouter(')).toBeGreaterThan(-1);

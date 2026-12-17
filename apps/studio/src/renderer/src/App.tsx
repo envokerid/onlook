@@ -36,6 +36,7 @@ import { LeftPanelContent } from './panels/LeftPanelContent.js';
 import { Sidebar } from './sidebar/Sidebar.js';
 import { ArtifactSidebar } from './canvas/artifact/ArtifactSidebar.js';
 import { ComponentsSurface } from './component-library/ComponentLibraryPanel.js';
+import { openComponentPreview } from './canvas/componentPreview.js';
 import { EditorBarSlot } from './topbar/EditorBarControls.js';
 import { TipsToast } from './tips/TipsToast.js';
 import { TipsDialog } from './tips/TipsDialog.js';
@@ -226,7 +227,7 @@ export function App({
           <RegionErrorBoundary region="sidebar" key={leftPanelView}
             fallbackStyle={{ flex: '1 1 auto', minWidth: 0, ...SURFACE, borderRight: HAIRLINE }}>
             <LeftPanelContent view={leftPanelView} width={left.size - 1}>
-              {isCode ? <CodeSurface /> : leftPanelView === 'artifacts' ? <ArtifactsSurface /> : leftPanelView === 'components' ? <ComponentLibrarySurface /> : <SidebarSurface />}
+              {isCode ? <CodeSurface /> : leftPanelView === 'artifacts' ? <ArtifactsSurface /> : leftPanelView === 'components' ? <ComponentLibrarySurface openPreview={openComponentPreview} /> : <SidebarSurface />}
             </LeftPanelContent>
           </RegionErrorBoundary>
           {!leftHidden && <ResizeHandle

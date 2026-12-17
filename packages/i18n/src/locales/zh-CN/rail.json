@@ -14,6 +14,8 @@
   "rail.components.none": "{dir} 中还没有组件。",
   "rail.components.error": "无法读取此项目的组件。",
   "rail.components.retry": "重试",
+  "rail.components.noPreview": "此项目没有预览页面，因此组件还无法在画布上打开。请让智能体在 /preview/<name> 添加一个预览页面。",
+  "rail.components.noServer": "请启动项目的开发服务器以预览其组件。",
   "rail.code": "代码",
   "rail.help": "帮助",
   "rail.help.reportIssue": "报告问题",
