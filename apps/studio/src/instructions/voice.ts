@@ -160,8 +160,6 @@ const PLAYBOOKS: readonly Playbook[] = [
 const BLANK_LINES: readonly string[] = [
   'Build the page in the starter’s files; never delete them to begin from zero. The starter shows nothing of ' +
     'theirs yet, so put a frame on it when you start building a page there, not before.',
-  'When the user wants a real app, propose converting it to a Vite app and confirm before you do, ' +
-    'and move any frame showing it to the new port.',
 ];
 
 export const BLANK_PROJECT: Playbook = {

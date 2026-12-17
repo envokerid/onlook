@@ -48,14 +48,20 @@ describe('chooseAdapter', () => {
   const env = async () => ({ PATH: '/opt/a:/opt/b' });
   const version = async (command: string) => (command === 'bun' ? '1.3.14' : undefined);
 
-  test('static ships: with every manager on PATH and no override, the choice is static and no manager', async () => {
-    const choice = await chooseAdapter({ env, isExecutable: onPath(['/opt/b/npm', '/opt/a/bun']), version, override: undefined });
+  test('react is the default wherever a manager is on PATH', async () => {
+    const choice = await chooseAdapter({ env, isExecutable: onPath(['/opt/b/npm']), version, override: undefined });
+    expect(choice.adapter.id).toBe('react');
+    expect(choice.manager).toEqual({ name: 'npm' });
+  });
+
+  test('a machine with no manager on PATH gets static, which needs no install', async () => {
+    const choice = await chooseAdapter({ env, isExecutable: onPath([]), version, override: undefined });
     expect(choice.adapter.id).toBe('static');
     expect(choice.manager).toBeUndefined();
   });
 
-  test('the react override prefers bun over npm when both are on PATH, and carries its version', async () => {
-    const choice = await chooseAdapter({ env, isExecutable: onPath(['/opt/b/npm', '/opt/a/bun']), version, override: 'react' });
+  test('react prefers bun over npm when both are on PATH, and carries its version', async () => {
+    const choice = await chooseAdapter({ env, isExecutable: onPath(['/opt/b/npm', '/opt/a/bun']), version, override: undefined });
     expect(choice.adapter.id).toBe('react');
     expect(choice.manager).toEqual({ name: 'bun', version: '1.3.14' });
   });
